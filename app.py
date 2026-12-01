@@ -1,5 +1,6 @@
 import streamlit as st
 import plotly.express as px
+import numpy as np
 import fetcher
 import analyzer
 import folium 
@@ -48,10 +49,17 @@ if st.button('Analyze Crop'):
         
         analyzer_instance = analyzer.DataAnalyzer(red, nir)
         ndvi = analyzer_instance.calculate_ndvi()
+
         st.write("NVDI Calculation is complete")
         st.write(f"NDVI Shape: {ndvi.shape}")
+
         if ndvi.shape[0] > 0 and ndvi.shape[1] > 0 :
-            fig = px.imshow(ndvi, color_continuous_scale='RdYlGn') 
+            col1, col2, col3 = st.columns(3)
+            col1.metric("Mean NDVI", f"{np.nanmean(ndvi):.2f}")
+            col2.metric("Min NDVI", f"{np.nanmin(ndvi):.2f}")
+            col3.metric("Max NDVI", f"{np.nanmax(ndvi):.2f}")
+
+            fig = px.imshow(ndvi, color_continuous_scale='RdYlGn', range_color=[-1,1],) 
             st.plotly_chart(fig)
         else:
             st.write("There is no data")

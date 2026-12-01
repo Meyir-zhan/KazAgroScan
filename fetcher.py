@@ -4,6 +4,7 @@ import rasterio
 from rasterio.windows import from_bounds
 from rasterio.warp import transform_bounds
 
+
 class DataFetcher:
     def __init__(self,coordinates):
         self.coordinates = coordinates
@@ -18,7 +19,11 @@ class DataFetcher:
         if len(items) == 0:
             return None, None
 
-        item = items[0]
+        item = min(
+            items,
+            key = lambda x: 100 if x.properties.get("eo:cloud_cover") is None else x.properties.get("eo:cloud_cover"),
+        )
+        
         signed_red = planetary_computer.sign(item.assets["B04"].href)
         signed_nir = planetary_computer.sign(item.assets["B08"].href)
 
@@ -33,7 +38,6 @@ class DataFetcher:
             window_red = from_bounds(left, bottom, right, top, transform=red_ds.transform)
             red = red_ds.read(1, window = window_red)
             
-
         with rasterio.open(signed_nir) as nir_ds:
             left, bottom, right, top = transform_bounds("EPSG:4326", nir_ds.crs, min_x, min_y, max_x, max_y)
             window_nir = from_bounds(left, bottom, right, top, transform=nir_ds.transform)
