@@ -26,7 +26,7 @@ end_date = st.sidebar.date_input(
     max_value = datetime.date.today(),    
 )
 
-if start_date > end_date or start_date == end_date:
+if start_date >= end_date:
     st.warning("Select the range")
     st.stop()
 
@@ -42,7 +42,7 @@ if st.button('Analyze Crop'):
         date_str = f"{start_date.isoformat()}/{end_date.isoformat()}"
         red, nir = get_data_from_api(date_str, geometry)
 
-        if red is None and nir is None:
+        if red is None or nir is None:
             st.warning("No satellite data found for this location and date.  "
                         " Try another date or draw a larger area on the map.")
             st.stop()
@@ -50,20 +50,23 @@ if st.button('Analyze Crop'):
         analyzer_instance = analyzer.DataAnalyzer(red, nir)
         ndvi = analyzer_instance.calculate_ndvi()
 
-        st.write("NVDI Calculation is complete")
-        st.write(f"NDVI Shape: {ndvi.shape}")
+        if np.any(~np.isnan(ndvi)):
+            st.write("NVDI Calculation is complete")
+            st.write(f"NDVI Shape: {ndvi.shape}")
 
-        if ndvi.shape[0] > 0 and ndvi.shape[1] > 0 :
-            col1, col2, col3 = st.columns(3)
-            col1.metric("Mean NDVI", f"{np.nanmean(ndvi):.2f}")
-            col2.metric("Min NDVI", f"{np.nanmin(ndvi):.2f}")
-            col3.metric("Max NDVI", f"{np.nanmax(ndvi):.2f}")
+            if ndvi.shape[0] > 0 and ndvi.shape[1] > 0 :
+                col1, col2, col3 = st.columns(3)
+                col1.metric("Mean NDVI", f"{np.nanmean(ndvi):.2f}")
+                col2.metric("Min NDVI", f"{np.nanmin(ndvi):.2f}")
+                col3.metric("Max NDVI", f"{np.nanmax(ndvi):.2f}")
 
-            fig = px.imshow(ndvi, color_continuous_scale='RdYlGn', range_color=[-1,1],) 
-            st.plotly_chart(fig)
+                fig = px.imshow(ndvi, color_continuous_scale='RdYlGn', range_color=[-1,1],) 
+                st.plotly_chart(fig)
+            else:
+                st.write("There is no data")
         else:
-            st.write("There is no data")
-    
+            st.warning("No valid NDVI pixels found for this selection.")
+        
     else:
         st.warning("Draw a shape on the map first.")
     
