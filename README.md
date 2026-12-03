@@ -1,25 +1,16 @@
 # KazAgroScan
 
-KazAgroScan is a Python-based dashboard that analyzes crop health using satellite images. It leverages cloud-native geospatial tools to fetch and process satellite data dynamically.  
+Interactive satellite crop-health dashboard built with Python and Streamlit. Users draw a rectangle on a map, select a date range, and view calculated NDVI (Normalized Difference Vegetation Index) metrics and heatmaps from Sentinel-2 Level-2A imagery via Microsoft Planetary Computer.
 
-## Key Features
-* **Cloud-Native Pipeline:** Streams satellite imagery directly from the Microsoft Planetary Computer using STAC (SpatioTemporal Asset Catalog).
-* **Automated NDVI Analysis:** Calculates Normalized Difference Vegetation Index (NDVI) to assess crop health.
-* **Interactive Dashboard:** Built with Streamlit for real-time visualization of field health.
+## Live Demo
+- App: https://kazagroscan.streamlit.app/
 
-## Technology Stack
-* **Data Retrieval:** `pystac-client`, `planetary-computer`, `rasterio`
-* **Data Processing:** `numpy`
-* **Frontend:** `streamlit`, `plotly`
+## Project Structure
+- `app.py` — Streamlit UI, Folium map rectangle drawing, date range controls, caching, metrics, and Plotly heatmap.
+- `fetcher.py` — `DataFetcher` class that queries the Planetary Computer STAC catalog for `sentinel-2-l2a`, selects the lowest-cloud-cover scene, and reads cropped Red (`B04`) and NIR (`B08`) windows via `rasterio`.
+- `analyzer.py` — `DataAnalyzer` class that computes pixel-wise NDVI safely using `numpy` while masking invalid/non-positive values with `NaN`.
 
-## Architecture
-This project uses a modular design:
-1. `app.py`: The user interface and application entry point.
-2. `fetcher.py`: Handles catalog searching, authentication, and data streaming.
-3. `analyzer.py`: Contains the logic for NDVI computation.
-
-## Installation
-1. Clone this repository.
-2. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
+## Run Locally
+```bash
+pip install -r requirements.txt
+python -m streamlit run app.py
