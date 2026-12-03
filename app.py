@@ -9,7 +9,16 @@ from folium.plugins import Draw
 from streamlit_folium import st_folium 
 
 m = folium.Map(location=[48.0, 68.0], zoom_start=4)
-Draw(export=False).add_to(m)
+Draw(export=False, 
+     draw_options= {
+        "polyline": False,
+        "polygon": False,
+        "circle": False,
+        "marker": False,
+        "circlemarker": False,
+        "rectangle": True,
+     }
+     ).add_to(m)
 map_data = st_folium(m, width=700, height=450)
 
 
@@ -39,12 +48,23 @@ def get_data_from_api(date, geometry):
 if st.button('Analyze Crop'):
     if map_data and map_data["all_drawings"] and len(map_data["all_drawings"]) > 0:
         geometry = map_data["all_drawings"][-1]["geometry"]
+        if not geometry or geometry.get("type") != "Polygon":
+            st.warning("Draw a rectangular shape first")
+            st.stop()
         date_str = f"{start_date.isoformat()}/{end_date.isoformat()}"
-        red, nir = get_data_from_api(date_str, geometry)
+        try:
+            red, nir = get_data_from_api(date_str, geometry)
+        except Exception:
+            st.warning("Could not reach the satellite service right now. Please try again.")
+            st.stop()
 
         if red is None or nir is None:
             st.warning("No satellite data found for this location and date.  "
                         " Try another date or draw a larger area on the map.")
+            st.stop()
+
+        if red.size == 0 or nir.size == 0:
+            st.warning("Draw a bigger box")
             st.stop()
         
         analyzer_instance = analyzer.DataAnalyzer(red, nir)
