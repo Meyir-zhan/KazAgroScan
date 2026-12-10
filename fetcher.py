@@ -26,12 +26,18 @@ class DataFetcher:
         
         signed_red = planetary_computer.sign(item.assets["B04"].href)
         signed_nir = planetary_computer.sign(item.assets["B08"].href)
-
-        cords = self.coordinates["coordinates"][0]
-        min_x = min(pt[0] for pt in cords)
-        min_y = min(pt[1] for pt in cords)
-        max_x = max(pt[0] for pt in cords)
-        max_y = max(pt[1] for pt in cords)
+        geom = self.coordinates
+        if geom["type"] == "Point":
+            lon, lat = geom["coordinates"]
+            d = 0.005  
+            min_x, max_x = lon - d, lon + d
+            min_y, max_y = lat - d, lat + d
+        else:
+            cords = self.coordinates["coordinates"][0]
+            min_x = min(pt[0] for pt in cords)
+            min_y = min(pt[1] for pt in cords)
+            max_x = max(pt[0] for pt in cords)
+            max_y = max(pt[1] for pt in cords)
 
         with rasterio.open(signed_red) as red_ds:
             left, bottom, right, top = transform_bounds("EPSG:4326", red_ds.crs, min_x, min_y, max_x, max_y)
