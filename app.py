@@ -12,11 +12,11 @@ m = folium.Map(location=[48.0, 68.0], zoom_start=4)
 Draw(export=False, 
      draw_options= {
         "polyline": False,
-        "polygon": False,
+        "polygon": True,
         "circle": False,
         "marker": False,
         "circlemarker": False,
-        "rectangle": {},
+        "rectangle": True,
      }
      ).add_to(m)
 map_data = st_folium(m, width=700, height=450)
