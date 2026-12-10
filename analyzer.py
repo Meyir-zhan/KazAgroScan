@@ -7,8 +7,8 @@ class DataAnalyzer:
 
     def calculate_ndvi(self):
         denominator =  self.nir_grid + self.red_grid
-        ndvi = numpy.zeros_like(denominator)
-        mask = denominator != 0
-        numpy.divide(self.nir_grid - self.red_grid, denominator, out = ndvi, where = mask)
+        ndvi = numpy.full_like(denominator, numpy.nan , dtype=float)
+        validation = (denominator != 0) & (self.nir_grid > 0) & (self.red_grid > 0)
+        numpy.divide(self.nir_grid - self.red_grid, denominator, out = ndvi, where = validation)
         return ndvi
         
