@@ -12,11 +12,11 @@ m = folium.Map(location=[48.0, 68.0], zoom_start=4)
 Draw(export=False, 
      draw_options= {
         "polyline": False,
-        "polygon": False,
+        "polygon": True,
         "circle": False,
         "marker": False,
         "circlemarker": False,
-        "rectangle": {},
+        "rectangle": True,
      }
      ).add_to(m)
 map_data = st_folium(m, width=700, height=450)
@@ -53,6 +53,9 @@ if st.button('Analyze Crop'):
             st.stop()
         date_str = f"{start_date.isoformat()}/{end_date.isoformat()}"
         try:
+            st.write("DEBUG geometry:", geometry)
+            st.write("DEBUG type:", type(geometry))
+            red, nir = get_data_from_api(date_str, geometry)
             red, nir = get_data_from_api(date_str, geometry)
         except Exception:
             st.warning("Could not reach the satellite service right now. Please try again.")
