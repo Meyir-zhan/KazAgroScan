@@ -53,6 +53,9 @@ if st.button('Analyze Crop'):
             st.stop()
         date_str = f"{start_date.isoformat()}/{end_date.isoformat()}"
         try:
+            st.write("DEBUG geometry:", geometry)
+            st.write("DEBUG type:", type(geometry))
+            red, nir = get_data_from_api(date_str, geometry)
             red, nir = get_data_from_api(date_str, geometry)
         except Exception:
             st.warning("Could not reach the satellite service right now. Please try again.")
