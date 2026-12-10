@@ -16,7 +16,7 @@ Draw(export=False,
         "circle": False,
         "marker": False,
         "circlemarker": False,
-        "rectangle": True,
+        "rectangle": {},
      }
      ).add_to(m)
 map_data = st_folium(m, width=700, height=450)
